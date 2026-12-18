@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { textField,validImage } from '../src/services/validation.js';
+test('trim title',()=>assert.equal(textField(' hello ','title',120),'hello'));
+test('reject missing and blank title',()=>{assert.throws(()=>textField(undefined,'title',120));assert.throws(()=>textField(' ','title',120));});
+test('reject excessive length',()=>assert.throws(()=>textField('abcd','title',3)));
+test('PNG signature',()=>assert.equal(validImage(Buffer.from([137,80,78,71,13,10,26,10]),'image/png'),true));
+test('reject fake PNG',()=>assert.equal(validImage(Buffer.from('fake'),'image/png'),false));
+test('JPEG signature',()=>assert.equal(validImage(Buffer.from([255,216,255]),'image/jpeg'),true));
+test('WebP signature',()=>assert.equal(validImage(Buffer.from('RIFF0000WEBP'),'image/webp'),true));
